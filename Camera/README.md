@@ -147,3 +147,58 @@ Before running the programs, configure:
 - ROS nodes require a correctly configured ROS environment.
 - GStreamer support is required for the RTSP camera publisher.
 - All camera calibration and geometric parameters should be verified against the actual hardware before use.
+
+### RTSP Camera Setup (GStreamer)
+
+The RTSP camera publisher uses OpenCV with GStreamer support to receive and process the camera stream.
+
+**1. Install GStreamer on Ubuntu**
+
+```bash
+sudo apt update
+
+sudo apt install gstreamer1.0-tools \
+gstreamer1.0-plugins-base \
+gstreamer1.0-plugins-good \
+gstreamer1.0-plugins-bad \
+gstreamer1.0-plugins-ugly \
+gstreamer1.0-libav
+```
+
+**2. Verify OpenCV GStreamer support**
+
+Run:
+
+```bash
+python3 -c "import cv2; print(cv2.getBuildInformation())"
+```
+
+Find the `GStreamer` section in the output. It should say:
+
+```text
+GStreamer: YES
+```
+
+**3. Important**
+
+Installing GStreamer alone does not guarantee that OpenCV supports it. OpenCV must be built with GStreamer support enabled.
+
+The RTSP publisher uses:
+
+```python
+cv2.VideoCapture(pipeline, cv2.CAP_GSTREAMER)
+```
+
+If GStreamer support is unavailable, the RTSP stream may not open.
+
+### ROS and OpenCV Compatibility
+
+The ROS camera nodes use `cv_bridge` to convert ROS image messages into OpenCV images.
+
+- `rospy`, `cv_bridge`, `sensor_msgs`, `std_msgs`, `geometry_msgs`, and `tf` are ROS dependencies.
+- Install ROS dependencies using the package manager for your ROS distribution.
+- `cv_bridge` may depend on the system OpenCV installation.
+
+**Important:** Avoid installing a separate pip version of OpenCV (`opencv-python`) into the same Python environment used by ROS without checking compatibility. It may conflict with the OpenCV version used by `cv_bridge`.
+
+Test the ROS camera nodes after installing the ROS dependencies and verify that image conversion works correctly.
