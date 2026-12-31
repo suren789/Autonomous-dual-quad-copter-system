@@ -5,7 +5,7 @@ import cv2
 model = YOLO("yolov8s.pt") 
 
 # Start webcam
-cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)
+cap = cv2.VideoCapture("http://ip address:4747/video") # use droid cam software to get the ip address and connect both devices on the same wifi network
 print("Camera Opened:", cap.isOpened())
 
 try:
